@@ -1,0 +1,47 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Build EXE
+        run: |
+          pyinstaller --onedir --noconsole --name revenue_parser main.py
+
+      - name: Copy README if exists
+        shell: powershell
+        run: |
+          if (Test-Path README.txt) {
+            Copy-Item README.txt dist\revenue_parser\README.txt
+          }
+
+      - name: Create ZIP
+        shell: powershell
+        run: |
+          Compress-Archive -Path dist\revenue_parser\* -DestinationPath revenue_parser_windows.zip
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: revenue_parser_windows
+          path: revenue_parser_windows.zip
