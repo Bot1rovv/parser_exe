@@ -1,0 +1,13 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.log
+*.xlsx
+.pytest_cache/
+build/
+dist/
+*.spec
+.DS_Store
+cookies.json
+avito_browser_profile/
